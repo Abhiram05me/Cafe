@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add to Basket</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .dish-details {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Add Dish to Basket</h2>
+
+<div class="form-container">
+    <!-- Displaying the Dish details -->
+    <div class="dish-details">
+        <p>Dish Name: <span th:text="${dish.name}"></span></p>
+        <p>Type: <span th:text="${dish.type}"></span></p>
+        <p>Price: <span th:text="${dish.price}"></span></p>
+        <p>Category: <span th:text="${dish.category}"></span></p>
+    </div>
+
+    <!-- Form to input quantity and submit the basket -->
+    <form th:action="@{/waiter/addToBasket}" method="post">
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantityOrdered" name="quantityOrdered" min="0" required />
+
+        <!-- Pass the dish ID back in the hidden input -->
+        <input type="hidden" name="dishId" th:value="${dish.dishId}" />
+        
+        <button type="submit">Add to Basket</button>
+    </form>
+</div>
+
+</body>
+</html>

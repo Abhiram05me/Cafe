@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bill List</title>
+</head>
+<body>
+    <h2>All Bills</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Total Amount</th>
+                <th>Payment Method</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="bill : ${bills}">
+                <td th:text="${bill.orderId}"></td>
+                <td th:text="${bill.date}"></td>
+                <td th:text="${bill.time}"></td>
+                <td th:text="${bill.totalAmount}"></td>
+                <td th:text="${bill.paymentMethod}"></td>
+                <td th:text="${bill.paid ? 'Paid' : 'Unpaid'}"></td>
+                <td>
+                    <a th:href="@{'/orders/' + ${bill.orderId} + '/edit'}" class="btn btn-info">View Details</a>
+                    <div th:if="${!bill.paid}">
+                        <div>
+        <form th:action="@{/bills/confirmPayment/{orderId}(orderId=${bill.orderId})}" method="post">
+            <input type="hidden" id="orderId" name="orderId" th:value="${bill.orderId}" />
+            
+            <label for="paymentMethod">Select Payment Method:</label>
+            <select id="paymentMethod" name="paymentMethod">
+                <option value="">Select Payment Method</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+            </select>
+            
+            <button type="submit">Confirm Payment</button>
+        </form>
+    </div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>
+
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

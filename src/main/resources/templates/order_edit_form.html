@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Order</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        /* Body styling */
+        body {
+            background-color: #f4f7f6; /* Light background color */
+            color: #333; /* Dark text color */
+        }
+
+        /* Container styling */
+        .container {
+            background-color: white; /* White background for the container */
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); /* Subtle shadow effect */
+            padding: 20px; /* Padding inside the container */
+            margin-top: 30px; /* Space above the container */
+        }
+
+        /* Heading styling */
+        h2 {
+            color: #01070e; /* Bootstrap primary color for heading */
+            margin-bottom: 20px; /* Space below the heading */
+            text-align: center; /* Center-align text for table cells */
+        }
+
+        /* Table styling */
+        table {
+            border-collapse: collapse; /* Merge borders */
+            width: 100%; /* Full width */
+            margin-bottom: 20px; /* Space below the table */
+        }
+
+        th, td {
+            border: 1px solid #ddd; /* Light border for table cells */
+            padding: 10px; /* Padding inside table cells */
+            text-align: center; /* Center-align text for table cells */
+        }
+
+        th {
+            background-color: #2f3030; /* Bootstrap primary color for table header */
+            color: white; /* White text for header */
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(228, 226, 226, 0.5); /* Light gray for even rows */
+        }
+
+        /* Highlighted Table ID input */
+        #tableId {
+            background-color: #e9f7fe; /* Light blue background */
+            border-radius: 4px; /* Rounded corners */
+        }
+
+        /* Message styling */
+        .alert {
+            margin-top: 20px; /* Space above the alert message */
+            text-align: center; /* Center-align alert message */
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Order Details</h2>
+    
+    <div th:if="${bill != null}">
+        <!-- Show the list of ordered dishes -->
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Dish Name</th>
+                    <th>Type</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="dish : ${dishes}">
+                    <td th:text="${dish.name}"></td>
+                    <td th:text="${dish.type}"></td>
+                    <td th:text="${dish.price}"></td>
+                    <td th:text="${orderUpdateDTO.dishQuantities[dish.dishId]}"></td> <!-- Show ordered quantity -->
+                </tr>
+            </tbody>
+        </table>
+    </div>    
+
+    <!-- Conditional rendering of the form for editing -->
+    <div th:if="${bill == null}">
+        <form th:action="@{/orders/{id}/edit/order(id=${orderUpdateDTO.orderId})}" method="post" th:object="${orderUpdateDTO}">
+            <!-- Order ID input (hidden) -->
+            <input type="hidden" th:field="*{orderId}" />
+
+            <!-- Table ID input -->
+            <div class="form-group">
+                <label for="tableId"><b>Table ID:</b></label>
+                <input type="number" id="tableId" th:field="*{tableId}" class="form-control" required>
+            </div>
+
+            <!-- Dish quantities for editing -->
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Dish Name</th>
+                        <th>Type</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="dish : ${dishes}">
+                        <td th:text="${dish.name}"></td>
+                        <td th:text="${dish.type}"></td>
+                        <td th:text="${dish.price}"></td>
+                        <td>
+                            <!-- Conditionally show input field if dish is editable -->
+                            <span th:if="${orderUpdateDTO.dishStatuses[dish.dishId] != 'In Progress' && orderUpdateDTO.dishStatuses[dish.dishId] != 'Completed'}">
+                                <input type="number" 
+                                       th:name="'dishQuantities[' + ${dish.dishId} + ']'"
+                                       min="1" 
+                                       class="form-control" 
+                                       th:value="${orderUpdateDTO.dishQuantities[dish.dishId]}" 
+                                       required>               
+                            </span>
+                            <!-- Display quantity as read-only text if not editable -->
+                            <span th:if="${orderUpdateDTO.dishStatuses[dish.dishId] == 'In Progress' || orderUpdateDTO.dishStatuses[dish.dishId] == 'Completed'}"
+                                  th:text="${orderUpdateDTO.dishQuantities[dish.dishId]}">0</span>
+                        </td>
+                        <td sec:authorize="hasRole('OWNER') or hasRole('CHEF')">
+                            <select th:name="'dishStatuses[' + ${dish.dishId} + ']'" class="form-select">
+                                <option value="Pending" th:selected="${orderUpdateDTO.dishStatuses[dish.dishId] == 'Pending'}">Pending</option>
+                                <option value="In Progress" th:selected="${orderUpdateDTO.dishStatuses[dish.dishId] == 'In Progress'}">In Progress</option>
+                                <option value="Completed" th:selected="${orderUpdateDTO.dishStatuses[dish.dishId] == 'Completed'}">Completed</option>
+                            </select>
+                        </td>
+                        <td sec:authorize="hasRole('WAITER')" th:text="${orderUpdateDTO.dishStatuses[dish.dishId]}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Submit button -->
+            <button type="submit" class="btn btn-primary">Update Order</button>
+            <a th:href="@{/dishes(currentOrderId=${orderUpdateDTO.orderId})}" class="btn btn-secondary">Add New Dish</a>
+        </form>
+    </div>
+
+    <!-- Message displayed when the bill is generated -->
+    <div th:if="${bill != null}" class="alert alert-success">
+        <p>The bill has been generated. No further edits are allowed.</p>
+    </div>
+</div>
+</body>
+</html>

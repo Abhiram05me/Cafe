@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>All Purchases</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            margin: 0 auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+
+        th {
+            background-color: #5863f8;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #5863f8;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        a:hover {
+            background-color: #4752c4;
+        }
+
+        /* Additional Styles for Responsiveness */
+        @media (max-width: 600px) {
+            table {
+                width: 100%;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>All Purchases</h1>
+    
+    <table>
+        <tr>
+            <th>Purchase ID</th>
+            <th>Amount</th>
+            <th>Quantity</th>
+            <th>Date</th>
+            <th>Inventory</th>
+            <th>Supplier</th>
+            <th>Sanctioned By (Owner)</th>
+        </tr>
+        <tr th:each="purchase : ${purchasesList}">
+            <td th:text="${purchase.purchaseId}"></td>
+            <td th:text="${purchase.amount}"></td>
+            <td th:text="${purchase.quantity}"></td>
+            <td th:text="${purchase.date}"></td>
+            <td th:text="${purchase.inventoryName}"></td>
+            <td th:text="${purchase.supplierName}"></td>
+            <td th:text="${purchase.ownerName}"></td>
+        </tr>
+    </table>
+
+    <a href="/purchases/form">Create New Purchase</a>
+
+</body>
+</html>

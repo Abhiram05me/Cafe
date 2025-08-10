@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bill Details</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        /* Body and container styling */
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        h2 {
+            color: #111111;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #474849;
+            color: white;
+            width: 30%;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(240, 240, 240, 0.5);
+        }
+
+        /* Button styling */
+        .btn {
+            margin-top: 10px;
+        }
+        
+        /* Form styling */
+        form {
+            margin-top: 20px;
+        }
+
+        #confirmationMessage {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Bill Summary</h2>
+        <table class="table table-bordered">
+            <tr>
+                <th>Date:</th>
+                <td th:text="${bill.date}">01/01/2022</td>
+            </tr>
+            <tr>
+                <th>Time:</th>
+                <td th:text="${bill.time}">12:00 PM</td>
+            </tr>
+            <tr>
+                <th>Total Amount:</th>
+                <td th:text="${bill.totalAmount}">$100</td>
+            </tr>
+            <tr>
+                <th>Order ID:</th>
+                <td th:text="${bill.orderId}" id="orderId">12345</td>
+            </tr>
+            <tr>
+                <th>Payment Method:</th>
+                <td th:text="${bill.paymentMethod}">Cash</td>
+            </tr>
+            <tr>
+                <th>Status:</th>
+                <td th:text="${bill.paid ? 'Paid' : 'Unpaid'}">Unpaid</td>
+            </tr>
+        </table>
+
+        <a th:href="@{'/orders/' + ${bill.orderId} + '/edit'}" class="btn btn-primary">View Order Details</a>
+
+        <div>
+            <form th:action="@{/bills/confirmPayment/{orderId}(orderId=${bill.orderId})}" method="post">
+                <input type="hidden" id="orderId" name="orderId" th:value="${bill.orderId}" />
+                
+                <label for="paymentMethod"><b>Select Payment Method:</b></label>
+                <select id="paymentMethod" name="paymentMethod" class="form-control">
+                    <option value="">Select Payment Method</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Cash">Cash</option>
+                </select>
+                
+                <button type="submit" class="btn btn-success mt-3">Confirm Payment</button>
+            </form>
+        </div>
+
+        <div id="confirmationMessage">
+            <!-- Display confirmation messages here, if needed -->
+        </div>
+    </div>
+</body>
+</html>

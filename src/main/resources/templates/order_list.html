@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Order List</title>
+    <link rel="stylesheet" type="text/css" href="/css/styles.css"> <!-- Add any custom CSS if needed -->
+    <style>
+        /* Body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f7f6; /* Light background color */
+            margin: 0;
+            padding: 20px; /* Add some padding */
+            color: #333; /* Dark text color */
+        }
+
+        /* Header styling */
+        h1 {
+            text-align: center; /* Center the header */
+            color: #0b0e0b; /* Green color for the header */
+            font-size: 2em; /* Increase font size */
+            margin-bottom: 20px; /* Space below the header */
+        }
+
+        /* Table styling */
+        table {
+            width: 100%; /* Full width */
+            border-collapse: collapse; /* Merge borders */
+            margin-top: 20px; /* Space above the table */
+            background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white background for table */
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Shadow effect */
+        }
+
+        th, td {
+            padding: 8px 10px; /* Reduced padding for table cells for compactness */
+            text-align: center; /* Center-align text for all cells */
+            border-bottom: 1px solid #ddd; /* Bottom border for rows */
+            font-size: 1.1em; /* Increase font size */
+        }
+
+        th {
+            background-color: rgba(29, 30, 31, 0.9); /* Semi-transparent blue for header */
+            color: white; /* White text for header */
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(240, 240, 240, 0.8); /* Light gray for even rows */
+        }
+
+        tr:nth-child(odd) {
+            background-color: rgba(255, 255, 255, 0.9); /* White for odd rows */
+        }
+
+        tr:hover {
+            background-color: rgba(200, 200, 200, 0.6); /* Light gray on row hover */
+        }
+
+        /* Error message styling */
+        p {
+            color: red; /* Red color for error messages */
+            text-align: center; /* Center error messages */
+            font-size: 1.1em; /* Increase font size */
+        }
+
+        /* No orders message styling */
+        .no-orders {
+            text-align: center; /* Center no orders message */
+            font-size: 1.2em; /* Increase font size */
+            color: #555; /* Dark gray color */
+            margin-top: 20px; /* Space above the message */
+        }
+
+        /* Button styling */
+        .action-button {
+            padding: 8px 12px; /* Slightly reduced padding for buttons */
+            color: white; /* Text color */
+            border: none; /* No border */
+            border-radius: 4px; /* Rounded corners */
+            cursor: pointer; /* Pointer cursor */
+            transition: background-color 0.3s, transform 0.2s; /* Transition effect */
+            margin: 0 5px; /* Add margin between buttons */
+            font-size: 1em; /* Button font size */
+        }
+
+        .edit-button {
+            background-color: #007bff; /* Blue for Edit */
+        }
+
+        .delete-button {
+            background-color: #dc3545; /* Red for Delete */
+        }
+
+        .generate-button {
+            background-color: #28a745; /* Green for Generate Bill */
+        }
+
+        .action-button:hover {
+            opacity: 0.8; /* Slightly fade on hover */
+            transform: scale(1.05); /* Slightly enlarge on hover */
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Order List</h1>
+
+    <!-- Error handling -->
+    <div th:if="${error}">
+        <p th:text="${error}"></p>
+    </div>
+
+    <!-- Check if orders exist -->
+    <div th:if="${orders != null && !orders.isEmpty()}">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Table ID</th>
+                    <th>Actions</th> <!-- For edit/delete functionality if needed -->
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop through each order and display its details -->
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.orderId}"></td>
+                    <td th:text="${order.date}"></td>
+                    <td th:text="${order.time}"></td>
+                    <td th:text="${order.status}"></td>
+                    <td th:text="${order.tableId}"></td>
+                    <td>
+                        <form th:action="@{/orders/{id}/edit(id=${order.orderId})}" method="get" style="display: inline;">
+                            <button type="submit" class="action-button edit-button">Edit</button>
+                        </form>
+                        <form th:action="@{/orders/{id}/delete(id=${order.orderId})}" method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this order?')">
+                            <button type="submit" class="action-button delete-button">Delete</button>
+                        </form>
+                        <form  sec:authorize="hasRole('OWNER')" th:action="@{bills/gen/{orderId}(orderId=${order.orderId})}" method="get" style="display: inline;" onsubmit="return confirm('Generate bill for this order?')">
+                            <button type="submit" class="action-button generate-button">Generate Bill</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Message when no orders are found -->
+    <div th:if="${orders == null || orders.isEmpty()}" class="no-orders">
+        <p>No orders found.</p>
+    </div>
+
+</body>
+</html>

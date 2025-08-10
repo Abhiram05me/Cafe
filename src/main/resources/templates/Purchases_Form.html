@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Purchase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input[type="number"], input[type="date"], select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #5863f8;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #4752c4;
+        }
+
+        /* Additional Styles for Responsiveness */
+        @media (max-width: 600px) {
+            form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Create Purchase</h1>
+    
+    <form th:action="@{/purchases/save}" th:object="${purchase}" method="post">
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" th:field="*{amount}" step="0.01" placeholder="Enter amount" required />
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" th:field="*{quantity}" placeholder="Enter quantity" required />
+
+        <label for="date">Date:</label>
+        <input type="date" id="date" th:field="*{date}" required />
+
+        <label for="purchasedInventoryId">Inventory:</label>
+        <select id="purchasedInventoryId" th:field="*{purchasedInventoryId}" required>
+            <option value="">Select Inventory</option>
+            <option th:each="inventory : ${inventories}" th:value="${inventory.inventoryId}" th:text="${inventory.itemName}"></option>
+        </select>
+
+        <label for="purchasedFrom">Supplier:</label>
+        <select id="purchasedFrom" th:field="*{purchasedFrom}" required>
+            <option value="">Select Supplier</option>
+            <option th:each="supplier : ${suppliers}" th:value="${supplier.supplierId}" th:text="${supplier.name}"></option>
+        </select>
+
+        <button type="submit">Save Purchase</button>
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: Cafe
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/rest_db
+    username: root
+    password: 1234
+    driver-class-name: com.mysql.cj.jdbc.Driver  # Optional, usually auto-detected
+logging:
+  level:
+    org :
+      springframework :
+        security : DEBUG
+#   jpa:
+#     hibernate:
+#       ddl-auto: update  # Options: create, update, validate, none
+#     show-sql: true  # Enables logging of SQL queries
+

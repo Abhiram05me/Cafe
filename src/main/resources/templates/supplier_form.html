@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create/Update Supplier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #5863f8;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #4752c4;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #5863f8;
+            font-weight: 500;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Additional Styles for Responsiveness */
+        @media (max-width: 600px) {
+            form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 th:text="${supplier.supplierId == null} ? 'Create Supplier' : 'Edit Supplier'"></h1>
+    
+    <form th:action="@{${supplier.supplierId == null} ? '/suppliers/create' : '/suppliers/' + ${supplier.supplierId}}" 
+          th:object="${supplier}" method="post">
+        
+        <input type="hidden" th:if="${supplier.supplierId != null}" th:field="*{supplierId}" />
+
+        <label for="name">Name:</label>
+        <input type="text" id="name" th:field="*{name}" placeholder="Enter Supplier Name" required />
+
+        <label for="city">City:</label>
+        <input type="text" id="city" th:field="*{city}" placeholder="Enter City" required />
+
+        <label for="state">State:</label>
+        <input type="text" id="state" th:field="*{state}" placeholder="Enter State" required />
+
+        <button type="submit" th:text="${supplier.supplierId == null} ? 'Create' : 'Update'"></button>
+    </form>
+    
+    <a href="/suppliers">Back to Supplier List</a>
+</body>
+</html>

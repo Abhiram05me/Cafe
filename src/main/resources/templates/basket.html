@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basket View</title>
+    <style>
+        .basket-container {
+            margin: 20px auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            background-color: #fff;
+            max-width: 800px;
+        }
+
+        .basket-container table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .basket-container th, .basket-container td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .basket-container th {
+            background-color: #f4f4f4;
+        }
+
+        .basket-container td input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .basket-container button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: #fff;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .basket-container button:hover {
+            background-color: #0056b3;
+        }
+
+        .submit-order {
+            margin-top: 20px;
+            text-align: right;
+            position: relative;
+        }
+
+        .submit-order form {
+            display: inline-block;
+        }
+
+        .submit-order input[type="number"] {
+            width: 150px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .submit-order button {
+            padding: 8px 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .submit-order button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <h2 style="text-align: center;">Your Basket</h2>
+    <div class="basket-container">
+        <table>
+            <tr>
+                <th>Dish Name</th>
+                <th>Type</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Action</th>
+            </tr>
+            <tr th:each="orderDish : ${basket}">
+                <td th:text="${dishes[orderDish.dishId].name}">Dish Name</td>
+                <td th:text="${dishes[orderDish.dishId].type}">Type</td>
+                <td th:text="${dishes[orderDish.dishId].price}">Price</td>
+
+                <td>
+                    <form th:action="${order != null} ? @{/waiter/updateQuantity/{orderId}(orderId=${order.orderId})} : @{/waiter/updateQuantity}" method="post">
+                        <input type="number" name="quantityOrdered" th:value="${orderDish.quantityOrdered}" min="1" required />
+                        <input type="hidden" name="dishId" th:value="${orderDish.dishId}" />
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="${order != null} ? @{/waiter/removeFromBasket/{orderId}(orderId=${order.orderId})} : @{/waiter/removeFromBasket}" method="post">
+                        <input type="hidden" name="dishId" th:value="${orderDish.dishId}" />
+                        <button type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+
+        <div class="submit-order">
+            <form action="/waiter/submitOrder" method="post">
+                <input type="number" name="tableId" placeholder="Enter Table Id" th:value="${order != null} ? ${order.tableId} : ''" />
+                <button type="submit" th:text="${order != null} ? 'Update Order' : 'Submit Order'"></button>
+            </form>        
+        </div>
+    </div>
+</body>
+</html>
